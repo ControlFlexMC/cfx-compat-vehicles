@@ -1,7 +1,8 @@
 {
-  "required": true,
+  "required": false,
   "minVersion": "0.8",
   "package": "com.ifels.cfx.vehicles.mixin",
+  "plugin": "com.ifels.cfx.vehicles.mixin.InterfaceInputMixinPlugin",
   "compatibilityLevel": "JAVA_8",
   "client": [
     "InterfaceInputMixin"
