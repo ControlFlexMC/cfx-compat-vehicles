@@ -1,0 +1,47 @@
+{
+  "mod_id": "mts",
+  "mod_name": "Immersive Vehicles (MTS)",
+  "home_page": "https://www.curseforge.com/minecraft/mc-mods/minecraft-transport-simulator",
+  "contributors": [
+    "ifels"
+  ],
+  "dependencies": [
+    {
+      "mod_id": "cfx_compat_vehicles",
+      "mod_name": "Control Flex x Vehicles",
+      "home_pages": [
+        "https://www.curseforge.com/minecraft/mc-mods/cfx-x-vehicles"
+      ]
+    }
+  ],
+  "config_version": "1.0.0",
+  "mod_versions": [
+    {
+      "version": "",
+      "inGameKeys": {
+        "Open configuration screen": {}
+      },
+      "screenKeys": {},
+      "overlayKeys": {},
+      "ignoreKeys": [
+        "Import Packs (Developers Only)"
+      ],
+      "tips": [],
+      "driving": [
+        {
+          "when": [
+            "minecrafttransportsimulator.entities.instances.*"
+          ],
+          "overrideActions": [
+            "move_forward",
+            "move_backward",
+            "move_left",
+            "move_right",
+            "attack",
+            "use"
+          ]
+        }
+      ]
+    }
+  ]
+}
