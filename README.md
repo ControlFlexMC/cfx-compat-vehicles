@@ -5,17 +5,6 @@ drive vehicles from mods that **poll raw GLFW key state** instead of reading Min
 
 Currently supports **Immersive Vehicles (MTS)** on **Minecraft 1.12.2 / Forge**.
 
-| Branch | Minecraft | Loader |
-|---|---|---|
-| `1.12.2` | 1.12.2 | Forge |
-| `1.16.5` | 1.16.5 | Forge |
-| `1.18.2` | 1.18.2 | Forge |
-| `1.19.2` | 1.19.2 | Forge |
-| `1.20.1` | 1.20.1 | Forge |
-| `1.21.1` | 1.21.1 | NeoForge |
-| `26.1` | 26.1.x | NeoForge |
-
-Immersive Vehicles ships no Fabric build, so every branch is single-loader.
 
 | Branch | Minecraft | Loader |
 |---|---|---|
@@ -55,6 +44,18 @@ failure here is contained to this mod instead of silently affecting every player
   vehicle actually asks, and a physically pressed key always wins.
 * No compat JSON is shipped: the bridge reads ControlFlex's own signals, so there is no rule set to keep in
   sync with the core mod's config format.
+
+## Driving layout
+
+Driving needs no new bindings: the bridge reads the same four movement actions as walking, so out of the box the stick drives the vehicle exactly as before.
+
+To move throttle/brake onto the triggers, use ControlFlex's **State Adaptation** page (Mod Adaptation → the vehicle mod → `driving`):
+
+1. In the layers you actually drive in (`MAIN`, and any `SHIFT` layer you use), set **Forward / Throttle** to `RT` and **Backward / Brake** to `LT`.
+2. Leave the steer entries on the stick, or remap them the same way.
+3. The overrides apply only while riding a vehicle; Main keeps the stick for walking.
+
+A ControlFlex build without State Adaptation still works — it simply keeps the Main bindings.
 
 ## Requirements
 
