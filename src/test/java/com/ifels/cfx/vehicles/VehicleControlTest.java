@@ -29,10 +29,14 @@ class VehicleControlTest {
     }
 
     @Test
-    void eachSlotHasItsOwnAction() {
-        assertEquals("move_forward", VehicleControl.FORWARD.actionId());
-        assertEquals("move_backward", VehicleControl.BACKWARD.actionId());
-        assertEquals("move_left", VehicleControl.LEFT.actionId());
-        assertEquals("move_right", VehicleControl.RIGHT.actionId());
+    void eachSlotHasItsOwnActionAndDefault() {
+        assertEquals("cfx_compat_vehicles:forward_throttle", VehicleControl.FORWARD.actionId());
+        assertEquals("cfx_compat_vehicles:brake_reverse", VehicleControl.BACKWARD.actionId());
+        assertEquals("cfx_compat_vehicles:steer_left", VehicleControl.LEFT.actionId());
+        assertEquals("cfx_compat_vehicles:steer_right", VehicleControl.RIGHT.actionId());
+        assertEquals("leftStickUp", VehicleControl.FORWARD.defaultButton());
+        assertEquals("leftStickDown", VehicleControl.BACKWARD.defaultButton());
+        assertEquals("leftStickLeft", VehicleControl.LEFT.defaultButton());
+        assertEquals("leftStickRight", VehicleControl.RIGHT.defaultButton());
     }
 }
