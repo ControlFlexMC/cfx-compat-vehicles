@@ -1,0 +1,6 @@
+{
+  "cfx_compat_vehicles.action.forward_throttle": "前进 / 油门",
+  "cfx_compat_vehicles.action.brake_reverse": "刹车 / 倒车",
+  "cfx_compat_vehicles.action.steer_left": "左转",
+  "cfx_compat_vehicles.action.steer_right": "右转"
+}
