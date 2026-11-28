@@ -1,8 +1,8 @@
 package com.ifels.cfx.vehicles.mixin;
 
+import com.ifels.cfx.vehicles.CfxVehiclesPlugin;
 import com.ifels.cfx.vehicles.VehicleControl;
 import com.ifels.controlflex.api.ControlFlexApi;
-import com.ifels.controlflex.api.IActionStateProvider;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -112,9 +112,8 @@ public class InterfaceInputMixin {
         return key.getValue();
     }
 
-    /** 关掉"模拟移动"后摇杆走动作通道，这里补上。 */
+    /** 关掉"模拟移动"后摇杆走注册动作，这里查插件保存的 action handle。 */
     private static boolean cfx$actionHeld(String actionId) {
-        IActionStateProvider actions = ControlFlexApi.getActionStateProvider();
-        return actions != null && actions.isGameActionActive(actionId);
+        return CfxVehiclesPlugin.isActionActive(actionId);
     }
 }
