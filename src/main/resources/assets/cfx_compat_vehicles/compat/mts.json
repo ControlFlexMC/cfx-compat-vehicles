@@ -32,14 +32,25 @@
           "when": [
             "minecrafttransportsimulator.entities.instances.*"
           ],
+          "targets": [
+            "mts:builder_seat"
+          ],
           "overrideActions": [
-            "move_forward",
-            "move_backward",
-            "move_left",
-            "move_right",
+            "cfx_compat_vehicles:forward_throttle",
+            "cfx_compat_vehicles:brake_reverse",
+            "cfx_compat_vehicles:steer_left",
+            "cfx_compat_vehicles:steer_right",
             "attack",
             "use"
-          ]
+          ],
+          "defaults": {
+            "main": {
+              "cfx_compat_vehicles:forward_throttle": "leftStickUp|HOLD",
+              "cfx_compat_vehicles:brake_reverse": "leftStickDown|HOLD",
+              "cfx_compat_vehicles:steer_left": "leftStickLeft|HOLD",
+              "cfx_compat_vehicles:steer_right": "leftStickRight|HOLD"
+            }
+          }
         }
       ]
     }

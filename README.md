@@ -33,29 +33,41 @@ failure here is contained to this mod instead of silently affecting every player
 
 ## How it works
 
-* `InterfaceInputMixin` hooks `mcinterface1165.InterfaceInput#isKeyPressed` and answers `true` for the
+* `InterfaceInputMixin` hooks `mcinterface1122.InterfaceInput#isKeyPressed` and answers `true` for the
   four movement keys when ControlFlex says the player is steering.
 * The signal is the player's own tick-level `moveForward` / `moveStrafing` — the same value
   vanilla movement uses, after ControlFlex's analog policy and response curve. "The player is moving" and
   "the vehicle sees a key" can therefore never disagree.
-* When the impulses are zero, the bridge falls back to ControlFlex's action state (`move_forward` …), so it
-  keeps working with analog movement turned off — where the stick drives those digital actions instead.
+* When the impulses are zero, the bridge falls back to the four registered vehicle actions
+  (`cfx_compat_vehicles:forward_throttle` …), so it keeps working with analog movement turned off —
+  where the stick drives those registered actions instead.
 * Nothing is polled on a timer and no global key state is written: the answer is computed only when the
   vehicle actually asks, and a physically pressed key always wins.
-* No compat JSON is shipped: the bridge reads ControlFlex's own signals, so there is no rule set to keep in
-  sync with the core mod's config format.
+* A small compat JSON (`mts.json`) is installed into ControlFlex's mods config directory so IV exposes a
+  driving state-adaptation page; the bridge itself still reads ControlFlex's own signals, so there are no
+  key rules to keep in sync with the core mod's config format.
 
 ## Driving layout
 
-Driving needs no new bindings: the bridge reads the same four movement actions as walking, so out of the box the stick drives the vehicle exactly as before.
+The bridge registers four vehicle actions under the vehicle mod's adaptation card:
 
-To move throttle/brake onto the triggers, use ControlFlex's **State Adaptation** page (Mod Adaptation → the vehicle mod → `driving`):
+- **Forward / Throttle** (`cfx_compat_vehicles:forward_throttle`)
+- **Brake / Reverse** (`cfx_compat_vehicles:brake_reverse`)
+- **Steer Left** (`cfx_compat_vehicles:steer_left`)
+- **Steer Right** (`cfx_compat_vehicles:steer_right`)
 
-1. In the layers you actually drive in (`MAIN`, and any `SHIFT` layer you use), set **Forward / Throttle** to `RT` and **Backward / Brake** to `LT`.
-2. Leave the steer entries on the stick, or remap them the same way.
-3. The overrides apply only while riding a vehicle; Main keeps the stick for walking.
+Their Main-Layer defaults are left-stick up / down / left / right, held. The bundled `mts.json`
+provides the same Main defaults for the `mts:builder_seat` driving state.
 
-A ControlFlex build without State Adaptation still works — it simply keeps the Main bindings.
+To move throttle/brake onto the triggers, use ControlFlex's **State Adaptation** page
+(Mod Adaptation → the vehicle mod → `driving`):
+
+1. Set **Forward / Throttle** and **Brake / Reverse** to the buttons you want.
+2. Leave steering on the stick, or remap it the same way.
+3. The state overrides apply only while riding a vehicle; Main keeps the left-stick defaults for
+   normal gameplay.
+
+A ControlFlex build without State Adaptation still works through the registered Main defaults.
 
 ## Requirements
 
@@ -63,7 +75,7 @@ A ControlFlex build without State Adaptation still works — it simply keeps the
 |---|---|
 | Minecraft | 1.12.2 |
 | Loader | Forge 14+ |
-| ControlFlex | 0.8.8+ |
+| ControlFlex | 0.9.0.3+ (API 0.9.2.4+) |
 | Immersive Vehicles | 24.x — **optional**, the mod is inert without it |
 
 ## Known limitations

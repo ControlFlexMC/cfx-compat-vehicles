@@ -1,5 +1,7 @@
 package com.ifels.cfx.vehicles;
 
+import com.ifels.controlflex.api.ButtonName;
+
 /**
  * 载具的四个方向槽位。纯逻辑，不依赖 Minecraft 类型，便于单测。
  *
@@ -10,32 +12,50 @@ package com.ifels.cfx.vehicles;
  * 与 tick 快照不同步。
  *
  * <h2>为什么还要回落到动作状态</h2>
- * ControlFlex 只在"模拟移动"开启时写脉冲；关掉之后摇杆被路由到 {@code move_*} 数字动作，
+ * ControlFlex 只在"模拟移动"开启时写脉冲；关掉之后摇杆被路由到本模组注册的载具动作，
  * 脉冲保持零。只读脉冲会让这部分玩家开不动车，所以脉冲为假时再查一次动作状态。
  */
 public enum VehicleControl {
 
     /** 前进 - IV 的 {@code car.gas}。 */
-    FORWARD("move_forward"),
+    FORWARD("cfx_compat_vehicles:forward_throttle",
+            "cfx_compat_vehicles.action.forward_throttle", ButtonName.LEFT_STICK_UP),
     /** 后退 / 刹车 - IV 的 {@code car.brake}。 */
-    BACKWARD("move_backward"),
+    BACKWARD("cfx_compat_vehicles:brake_reverse",
+            "cfx_compat_vehicles.action.brake_reverse", ButtonName.LEFT_STICK_DOWN),
     /** 左转 - IV 的 {@code car.turn_l}。 */
-    LEFT("move_left"),
+    LEFT("cfx_compat_vehicles:steer_left",
+            "cfx_compat_vehicles.action.steer_left", ButtonName.LEFT_STICK_LEFT),
     /** 右转 - IV 的 {@code car.turn_r}。 */
-    RIGHT("move_right");
+    RIGHT("cfx_compat_vehicles:steer_right",
+            "cfx_compat_vehicles.action.steer_right", ButtonName.LEFT_STICK_RIGHT);
 
     /** 与 ControlFlex 的 {@code Thresholds.STICK_THRESHOLD} 同值，是 0.15 死区的超集。 */
     public static final float MOVE_THRESHOLD = 0.3f;
 
     private final String actionId;
+    private final String nameKey;
+    private final String defaultButton;
 
-    VehicleControl(String actionId) {
+    VehicleControl(String actionId, String nameKey, String defaultButton) {
         this.actionId = actionId;
+        this.nameKey = nameKey;
+        this.defaultButton = defaultButton;
     }
 
     /** 驱动本槽位的 ControlFlex 动作。 */
     public String actionId() {
         return actionId;
+    }
+
+    /** ControlFlex 语言键。 */
+    public String nameKey() {
+        return nameKey;
+    }
+
+    /** Main Layer 默认手柄按钮。 */
+    public String defaultButton() {
+        return defaultButton;
     }
 
     /**

@@ -31,25 +31,33 @@ Immersive Vehicles 的操控走 `GLFW.glfwGetKey(window, keyCode)` —— 它既
 
 ## 工作原理
 
-* `InterfaceInputMixin` 注入 `mcinterface1165.InterfaceInput#isKeyPressed`，当 ControlFlex 认为玩家在转向时，
+* `InterfaceInputMixin` 注入 `mcinterface1122.InterfaceInput#isKeyPressed`，当 ControlFlex 认为玩家在转向时，
   对四个移动键返回 `true`。
 * 信号源是玩家自己的 tick 级 `moveForward` / `moveStrafing` —— 与原生移动用的是同一个值，
   且已经过 ControlFlex 的模拟策略与响应曲线。所以"玩家在动"和"载具看到按键"不可能互相矛盾。
-* 脉冲为零时回落到 ControlFlex 的动作状态（`move_forward` 等），这样关掉"模拟移动"也能用 ——
-  那种情况摇杆走的是这些数字动作。
+* 脉冲为零时回落到本模组注册的四个载具动作（`cfx_compat_vehicles:forward_throttle` 等），
+  这样关掉"模拟移动"也能用 —— 那种情况摇杆走的是这些注册动作。
 * 没有任何定时轮询，也不写全局键状态：只在载具真的发问时才算一次，且物理按下的键永远优先。
 
 ## 驾驶布局
 
-驾驶本身不需要新绑定：桥读的就是走路那四个移动动作，默认状态下摇杆怎么开就怎么开。
+本桥在载具模组的适配卡片下注册四个动作：
+
+- **前进 / 油门**（`cfx_compat_vehicles:forward_throttle`）
+- **刹车 / 倒车**（`cfx_compat_vehicles:brake_reverse`）
+- **左转**（`cfx_compat_vehicles:steer_left`）
+- **右转**（`cfx_compat_vehicles:steer_right`）
+
+Main Layer 默认绑定为左摇杆上 / 下 / 左 / 右，模式为 HOLD。随包安装的 `mts.json`
+为 `mts:builder_seat` 的 driving 状态提供相同的 Main 默认值。
 
 要把油门/刹车挪到扳机上，用 ControlFlex 的 **状态适配** 页（模组适配 → 载具模组 → `driving`）：
 
-1. 在你实际会用的层里（`MAIN`，以及会用到的 `SHIFT` 层），把 **前进 / 油门** 设成 `RT`，**后退 / 刹车** 设成 `LT`。
+1. 把 **前进 / 油门**、**刹车 / 倒车** 改成你想要的按键。
 2. 转向可以留在摇杆，也可以照同样方式改。
-3. 覆盖只在骑乘载具时生效；Main 仍然是走路的摇杆。
+3. 覆盖只在骑乘载具时生效；Main 仍然保留左摇杆默认值供普通游戏使用。
 
-没有状态适配的 ControlFlex 版本也能用 —— 只是继续沿用 Main 的绑定。
+没有状态适配的 ControlFlex 版本也能通过注册的 Main 默认值工作。
 
 ## 环境要求
 
@@ -57,7 +65,7 @@ Immersive Vehicles 的操控走 `GLFW.glfwGetKey(window, keyCode)` —— 它既
 |---|---|
 | Minecraft | 1.12.2 |
 | 加载器 | Forge 14+ |
-| ControlFlex | 0.8.8+ |
+| ControlFlex | 0.9.0.3+（API 0.9.2.4+） |
 | Immersive Vehicles | 24.x —— **可选**，未安装时本模组不产生任何行为 |
 
 ## 已知局限

@@ -1,0 +1,6 @@
+{
+  "cfx_compat_vehicles.action.forward_throttle": "Forward / Throttle",
+  "cfx_compat_vehicles.action.brake_reverse": "Brake / Reverse",
+  "cfx_compat_vehicles.action.steer_left": "Steer Left",
+  "cfx_compat_vehicles.action.steer_right": "Steer Right"
+}
