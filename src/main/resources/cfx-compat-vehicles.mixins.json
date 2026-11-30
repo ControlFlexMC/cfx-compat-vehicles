@@ -4,7 +4,9 @@
   "package": "com.ifels.cfx.vehicles.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "InterfaceInputMixin"
+    "InterfaceInputMixin",
+    "ControlsJoystickMixin",
+    "SeatReattachFixMixin"
   ],
   "injectors": {
     "defaultRequire": 1
