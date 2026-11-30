@@ -2,6 +2,7 @@ package com.ifels.cfx.vehicles;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -17,7 +18,13 @@ class MtsCompatConfigTest {
             if (in == null) {
                 throw new AssertionError("bundled mts.json is missing");
             }
-            text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            int read;
+            while ((read = in.read(buffer)) > 0) {
+                out.write(buffer, 0, read);
+            }
+            text = new String(out.toByteArray(), StandardCharsets.UTF_8);
         }
         assertTrue(text.contains("\"targets\": [\n            \"mts:builder_seat\""));
         assertTrue(text.contains("cfx_compat_vehicles:forward_throttle"));
