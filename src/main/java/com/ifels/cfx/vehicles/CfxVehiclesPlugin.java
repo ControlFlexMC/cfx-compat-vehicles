@@ -71,7 +71,7 @@ public class CfxVehiclesPlugin implements IControlFlexPlugin {
             LOGGER.info("[cfx-compat-vehicles] MTS not loaded; vehicle actions not registered");
             return;
         }
-        if (!requireApiVersion("0.9.2.4")) {
+        if (!requireApiVersion("0.9.2.5")) {
             LOGGER.warn("[cfx-compat-vehicles] ControlFlex API is too old for layer-scoped "
                     + "vehicle actions; registration skipped");
             return;

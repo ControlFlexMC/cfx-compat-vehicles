@@ -46,6 +46,10 @@ failure here is contained to this mod instead of silently affecting every player
 * A small compat JSON (`mts.json`) is installed into ControlFlex's mods config directory so IV exposes a
   driving state-adaptation page; the bridge itself still reads ControlFlex's own signals, so there are no
   key rules to keep in sync with the core mod's config format.
+* When the effective driving adaptation is **Analog Smooth** and an action is bound to an analog-capable
+  controller input (stick direction or trigger), `ControlsJoystickMixin` feeds the continuous value into
+  IV's joystick path. Digital bindings keep using the existing key bridge, so each of throttle, brake,
+  steer-left and steer-right can independently stay discrete.
 
 ## Driving layout
 
@@ -66,6 +70,8 @@ To move throttle/brake onto the triggers, use ControlFlex's **State Adaptation**
 2. Leave steering on the stick, or remap it the same way.
 3. The state overrides apply only while riding a vehicle; Main keeps the left-stick defaults for
    normal gameplay.
+4. For continuous throttle/brake/steering, set **Move Mode** to **Analog Smooth** and bind the action to
+   an analog stick direction or trigger. Bindings to buttons remain discrete.
 
 A ControlFlex build without State Adaptation still works through the registered Main defaults.
 
@@ -75,7 +81,7 @@ A ControlFlex build without State Adaptation still works through the registered 
 |---|---|
 | Minecraft | 1.12.2 |
 | Loader | Forge 14+ |
-| ControlFlex | 0.9.0.3+ (API 0.9.2.4+) |
+| ControlFlex | 0.9.0.3+ (API 0.9.2.5+) |
 | Immersive Vehicles | 24.x — **optional**, the mod is inert without it |
 
 ## Known limitations
@@ -85,8 +91,10 @@ A ControlFlex build without State Adaptation still works through the registered 
   wrong codes — reset IV's keyboard controls to `W/A/S/D` or leave them untouched.
 * **Do not bind IV's built-in joystick.** If any IV control is assigned a joystick axis/button, IV sets
   `kbOverride` and ignores the keyboard entirely, which also disables this bridge.
+* Analog injection requires the effective driving adaptation to be **Analog Smooth**. A digital action
+  binding intentionally falls back to the discrete key path for that control.
 * The mixin targets a version-stamped package (`mcinterface1122`). Another Minecraft version needs its own
-  build.
+   build.
 
 ## Building
 
