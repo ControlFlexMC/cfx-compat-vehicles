@@ -129,7 +129,14 @@ public final class VehicleAnalogInput {
     private static Double magnitude(VehicleControl control, IActionBindingProvider bindings,
                                     IControllerState state, boolean analogMovementEnabled,
                                     StateMoveMode moveMode) {
-        IActionBindingInfo info = bindings.getActiveBinding(control.actionId());
+        return magnitude(control, bindings.getActiveBinding(control.actionId()), state,
+                analogMovementEnabled, moveMode);
+    }
+
+    /** Testable wiring: applies the gate to the action's active binding. */
+    static Double magnitude(VehicleControl control, IActionBindingInfo info,
+                            IControllerState state, boolean analogMovementEnabled,
+                            StateMoveMode moveMode) {
         if (info == null) {
             return null;
         }
