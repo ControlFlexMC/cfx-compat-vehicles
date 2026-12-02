@@ -5,15 +5,10 @@ import com.ifels.controlflex.api.ButtonName;
 /**
  * 载具的四个方向槽位。纯逻辑，不依赖 Minecraft 类型，便于单测。
  *
- * <h2>为什么读玩家的 input 脉冲而不是摇杆原值</h2>
- * {@code LocalPlayer.input.forwardImpulse/leftImpulse} 是 tick 级、已经过 ControlFlex
- * 的模拟策略与响应曲线的值，而且<b>和玩家自己移动用的是同一个值</b>——所以"玩家在动"和
- * "载具看到按键"不可能互相矛盾。直接读 API 的 {@code getControllerState()} 会混入渲染帧插值，
- * 与 tick 快照不同步。
- *
- * <h2>为什么还要回落到动作状态</h2>
- * ControlFlex 只在"模拟移动"开启时写脉冲；关掉之后摇杆被路由到本模组注册的载具动作，
- * 脉冲保持零。只读脉冲会让这部分玩家开不动车，所以脉冲为假时再查一次动作状态。
+ * <p>每个槽位只对应一个在 ControlFlex 注册的载具动作。离散按键桥只查这些动作的状态，
+ * 不再读玩家的移动脉冲；因此用户把动作改绑到 LT/RT 或其他输入后，载具行为会完全跟随绑定，
+ * 左摇杆不会再通过移动脉冲偷偷驱动油门/刹车/转向。连续模拟量仍由
+ * {@code VehicleAnalogInput} 按当前绑定解析。</p>
  */
 public enum VehicleControl {
 
@@ -29,9 +24,6 @@ public enum VehicleControl {
     /** 右转 - IV 的 {@code car.turn_r}。 */
     RIGHT("cfx_compat_vehicles:steer_right",
             "cfx_compat_vehicles.action.steer_right", ButtonName.LEFT_STICK_RIGHT);
-
-    /** 与 ControlFlex 的 {@code Thresholds.STICK_THRESHOLD} 同值，是 0.15 死区的超集。 */
-    public static final float MOVE_THRESHOLD = 0.3f;
 
     private final String actionId;
     private final String nameKey;
@@ -56,18 +48,5 @@ public enum VehicleControl {
     /** Main Layer 默认手柄按钮。 */
     public String defaultButton() {
         return defaultButton;
-    }
-
-    /**
-     * @param forwardImpulse 正 = 前进
-     * @param leftImpulse    正 = 往左（与 vanilla {@code Input} 同向）
-     */
-    public boolean isHeld(float forwardImpulse, float leftImpulse) {
-        return switch (this) {
-            case FORWARD -> forwardImpulse >= MOVE_THRESHOLD;
-            case BACKWARD -> forwardImpulse <= -MOVE_THRESHOLD;
-            case LEFT -> leftImpulse >= MOVE_THRESHOLD;
-            case RIGHT -> leftImpulse <= -MOVE_THRESHOLD;
-        };
     }
 }

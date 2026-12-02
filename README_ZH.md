@@ -20,10 +20,8 @@ Immersive Vehicles 的操控走 `GLFW.glfwGetKey(window, keyCode)` —— 它既
 
 * `InterfaceInputMixin` 注入 `mcinterface1201.InterfaceInput#isKeyPressed`，当 ControlFlex 认为玩家在转向时，
   对四个移动键返回 `true`。
-* 信号源是玩家自己的 tick 级 `input.forwardImpulse` / `leftImpulse` —— 与原生移动用的是同一个值，
-  且已经过 ControlFlex 的模拟策略与响应曲线。所以"玩家在动"和"载具看到按键"不可能互相矛盾。
-* 脉冲为零时回落到本模组注册的四个载具动作（`cfx_compat_vehicles:forward_throttle` 等），
-  这样关掉"模拟移动"也能用 —— 那种情况摇杆走的是这些注册动作。
+* 离散信号只来自本模组注册的四个载具动作（`cfx_compat_vehicles:forward_throttle` 等），不再读取玩家
+  移动脉冲。因此把油门/刹车改绑到 LT/RT 后，左摇杆就真正退出了载具控制路径。
 * 没有任何定时轮询，也不写全局键状态：只在载具真的发问时才算一次，且物理按下的键永远优先。
 * 动作绑定到 **LT/RT 扳机**时，`ControlsJoystickMixin` 始终把连续值送进 IV 的摇杆路径，不受 driving
   移动模式和全局「模拟移动」开关限制。绑定到摇杆方向的动作仍要求 **Analog Smooth** 且开启「模拟移动」。
