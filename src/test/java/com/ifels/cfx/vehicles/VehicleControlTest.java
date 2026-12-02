@@ -9,23 +9,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class VehicleControlTest {
 
     @Test
-    void forwardAndBackward() {
-        assertTrue(VehicleControl.FORWARD.isHeld(1f, 0f));
-        assertTrue(VehicleControl.BACKWARD.isHeld(-1f, 0f));
-        assertFalse(VehicleControl.FORWARD.isHeld(-1f, 0f));
-    }
-
-    @Test
-    void leftImpulseIsPositiveToTheLeft() {
-        assertTrue(VehicleControl.LEFT.isHeld(0f, 1f));
-        assertTrue(VehicleControl.RIGHT.isHeld(0f, -1f));
-        assertFalse(VehicleControl.LEFT.isHeld(0f, -1f));
-    }
-
-    @Test
-    void belowThresholdIsNotHeld() {
-        assertFalse(VehicleControl.FORWARD.isHeld(0.2f, 0f));
-        assertFalse(VehicleControl.LEFT.isHeld(0f, 0.2f));
+    void noImpulseBasedHeldMethodRemains() {
+        try {
+            VehicleControl.class.getDeclaredMethod("isHeld", float.class, float.class);
+            org.junit.jupiter.api.Assertions.fail("isHeld(float,float) must be removed");
+        } catch (NoSuchMethodException expected) {
+            // expected: vehicle controls are driven only by registered actions
+        }
     }
 
     @Test
