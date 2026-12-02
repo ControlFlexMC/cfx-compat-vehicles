@@ -21,15 +21,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * 既不读 {@code KeyBinding} 也不读 {@code Keyboard}。GLFW 层在 Forge 上不可注入（库类由
  * 系统类加载器加载，不经过 ModLauncher 的变换器），所以只能在这里补一句。
  *
- * <h2>1.12.2 的信号源</h2>
- * 这个版本没有 {@code Input.forwardImpulse}，用的是 {@code EntityPlayerSP.moveForward}
- * 与 {@code moveStrafing}（正数分别为前进、向左），语义与高版本的
- * {@code forwardImpulse}/{@code leftImpulse} 一致。
+ * <h2>信号源</h2>
+ * 四个方向都由 ControlFlex 注册的载具动作驱动；不再读取玩家移动向量或任何 vanilla 移动字段，
+ * 因此改绑到 LT/RT 后左摇杆不会继续驱动油门/刹车。
  *
  * <h2>边界</h2>
  * <ul>
  *   <li>物理键已经按下时原样返回，保持键盘优先。</li>
- *   <li>ControlFlex 不可用、玩家尚未就绪时降级为原值。</li>
+ *   <li>ControlFlex 不可用，或注册动作未绑定/未激活时降级为原值；不再读取玩家移动脉冲。</li>
  *   <li>只读：不写任何全局键状态。</li>
  * </ul>
  */
@@ -49,18 +48,12 @@ public class InterfaceInputMixin {
             return;
         }
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.player == null || mc.gameSettings == null) {
-            return;
-        }
         VehicleControl control = cfx$resolve(keyCode, mc.gameSettings);
         if (control == null) {
             return;
         }
 
-        boolean held = control.isHeld(mc.player.moveForward, mc.player.moveStrafing);
-        if (!held) {
-            held = cfx$actionHeld(control.actionId());
-        }
+        boolean held = cfx$actionHeld(control.actionId());
         if (held) {
             if (!cfx$reported) {
                 // 只报一次：说明注入生效且 IV 真的用这个键码问过。
