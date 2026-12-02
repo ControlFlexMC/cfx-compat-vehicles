@@ -34,9 +34,10 @@ failure here is contained to this mod instead of silently affecting every player
 
 * `InterfaceInputMixin` hooks `mcinterface1192.InterfaceInput#isKeyPressed` and answers `true` for the
   four movement keys when ControlFlex says the player is steering.
-* The signal is the player's own tick-level `input.forwardImpulse` / `leftImpulse` — the same value
-  vanilla movement uses, after ControlFlex's analog policy and response curve. "The player is moving" and
-  "the vehicle sees a key" can therefore never disagree.
+* The discrete signal comes only from the four registered vehicle actions
+  (`cfx_compat_vehicles:forward_throttle` …). Player movement impulses are no longer consulted, so
+  rebinding throttle/brake to LT/RT actually removes the left stick from the vehicle control path.
+
 * When the impulses are zero, the bridge falls back to the four registered vehicle actions
   (`cfx_compat_vehicles:forward_throttle` …), so it keeps working with analog movement turned off —
   where the stick drives those registered actions instead.
