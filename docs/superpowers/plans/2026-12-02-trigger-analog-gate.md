@@ -76,7 +76,7 @@ git add src/main/java/com/ifels/cfx/vehicles/VehicleAnalogInput.java src/test/ja
 git commit -m "fix: let trigger-bound vehicle actions bypass analog gates"
 ```
 
-### Task 2: Propagate to 26.1.2, 1.19.2, 1.18.2, 1.16.5, 1.12.2
+### Task 2: Propagate to 1.21.1, 26.1.2, 1.19.2, 1.18.2, 1.16.5, 1.12.2
 
 **Files:**
 - Modify: `src/main/java/com/ifels/cfx/vehicles/VehicleAnalogInput.java` on each branch
@@ -86,27 +86,31 @@ git commit -m "fix: let trigger-bound vehicle actions bypass analog gates"
 - Consumes: the same `analogAllowed` signature and test assertions from Task 1.
 - Produces: identical behavior on every branch.
 
-- [ ] **Step 1: Copy the gate helper and tests to 26.1.2**
+- [ ] **Step 1: Copy the gate helper and tests to 1.21.1**
+
+That branch already has `testImplementation` for the ControlFlex API; keep its `BuiltInRegistries` lookup unchanged.
+
+- [ ] **Step 2: Copy to 26.1.2**
 
 Keep that branch's `Identifier` entity-id lookup unchanged.
 
-- [ ] **Step 2: Copy to 1.19.2 and 1.18.2**
+- [ ] **Step 3: Copy to 1.19.2 and 1.18.2**
 
 Keep each branch's `net.minecraft.core.Registry.ENTITY_TYPE` lookup unchanged.
 
-- [ ] **Step 3: Copy to 1.16.5 with Java 8 syntax**
+- [ ] **Step 4: Copy to 1.16.5 with Java 8 syntax**
 
 Use `Collections.unmodifiableSet(new HashSet<>(Arrays.asList(...)))` for `TRIGGER_BUTTONS`; keep the branch's `net.minecraft.core.Registry` and `net.minecraft.resources.ResourceLocation` imports.
 
-- [ ] **Step 4: Copy to 1.12.2 with Java 8 syntax**
+- [ ] **Step 5: Copy to 1.12.2 with Java 8 syntax**
 
 Keep `EntityPlayerSP`, `EntityList.getKey(vehicle)`, and `getRidingEntity()`.
 
-- [ ] **Step 5: Verify every branch**
+- [ ] **Step 6: Verify every branch**
 
-For each of the six branches: `git checkout <branch> && ./gradlew build --no-daemon -q`
+For each of the seven branches (1.20.1, 1.21.1, 26.1.2, 1.19.2, 1.18.2, 1.16.5, 1.12.2): `git checkout <branch> && ./gradlew build --no-daemon -q`
 Expected: exit 0.
 
-- [ ] **Step 6: Commit on each branch**
+- [ ] **Step 7: Commit on each branch**
 
 Use the same commit message as Task 1, one commit per branch.
