@@ -52,6 +52,8 @@ dependencies {
     compileOnly 'org.jetbrains:annotations:24.0.1'
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    // compileOnly does not reach the test classpath; the gate tests use API enums.
+    testImplementation "com.github.ControlFlexMC:control-flex-api:${controlflex_api_version}"
 }
 
 tasks.withType(JavaCompile).configureEach {
