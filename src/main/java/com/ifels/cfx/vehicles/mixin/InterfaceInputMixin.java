@@ -7,7 +7,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec2;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -31,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <h2>边界</h2>
  * <ul>
  *   <li>物理键已经按下时原样返回，保持键盘优先。</li>
- *   <li>ControlFlex 不可用、玩家或 input 尚未就绪时降级为原值。</li>
+ *   <li>ControlFlex 不可用，或注册动作未绑定/未激活时降级为原值；不再读取玩家移动脉冲。</li>
  *   <li>只读：不写任何全局键状态，也不碰 {@code KeyMapping}。</li>
  * </ul>
  */
@@ -51,20 +50,12 @@ public class InterfaceInputMixin {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = mc.player;
-        if (player == null || player.input == null) {
-            return;
-        }
         VehicleControl control = cfx$resolve(keyCode, mc.options);
         if (control == null) {
             return;
         }
 
-        Vec2 move = player.input.getMoveVector();
-        boolean held = control.isHeld(move.y, move.x);
-        if (!held) {
-            held = cfx$actionHeld(control.actionId());
-        }
+        boolean held = cfx$actionHeld(control.actionId());
         if (held) {
             if (!cfx$reported) {
                 // 只报一次：说明注入生效且 IV 真的用这个键码问过。
