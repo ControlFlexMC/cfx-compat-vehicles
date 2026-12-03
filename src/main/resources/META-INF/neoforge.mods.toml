@@ -15,28 +15,28 @@ config = "cfx-compat-vehicles.mixins.json"
 
 [[dependencies.${mod_id}]]
 modId = "neoforge"
-mandatory = true
+type = "required"
 versionRange = "${neoforge_version_range}"
 ordering = "NONE"
 side = "CLIENT"
 
 [[dependencies.${mod_id}]]
 modId = "minecraft"
-mandatory = true
+type = "required"
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "CLIENT"
 
 [[dependencies.${mod_id}]]
 modId = "${controlflex_mod_id}"
-mandatory = true
+type = "required"
 versionRange = "${controlflex_version_range}"
 ordering = "AFTER"
 side = "CLIENT"
 
 [[dependencies.${mod_id}]]
 modId = "mts"
-mandatory = false
+type = "optional"
 versionRange = "${mts_version_range}"
 ordering = "AFTER"
 side = "CLIENT"
