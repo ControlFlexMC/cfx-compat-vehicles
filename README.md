@@ -81,7 +81,7 @@ A ControlFlex build without State Adaptation still works through the registered 
 |---|---|
 | Minecraft | 1.16.5 |
 | Loader | Forge 36+ |
-| ControlFlex | 0.9.0.3+ (API 0.9.2.5+) |
+| ControlFlex | 0.9.1+ (API 0.9.2.5+) |
 | Immersive Vehicles | 24.x — **optional**, the mod is inert without it |
 
 ## Known limitations
