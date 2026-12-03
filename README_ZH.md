@@ -64,7 +64,7 @@ Main Layer 默认绑定为左摇杆上 / 下 / 左 / 右，模式为 HOLD。随�
 |---|---|
 | Minecraft | 1.21.1 |
 | 加载器 | NeoForge 21.1+ |
-| ControlFlex | 0.9.0.3+（API 0.9.2.5+） |
+| ControlFlex | 0.9.1+（API 0.9.2.5+） |
 | Immersive Vehicles | 24.x —— **可选**，未安装时本模组不产生任何行为 |
 
 ## 已知局限
