@@ -12,22 +12,22 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * MC 1.12.2 only ever loads {@code assets/<modid>/lang/<locale>.lang}.
  *
- * <p>{@code net.minecraft.client.resources.Locale#loadLocaleDataFiles} builds that file name
- * literally and parses it line by line; the {@code .json} files next to it are the 1.13+ format
- * and are read by NOTHING on this branch. A {@code nameKey} the mod registers but the {@code .lang}
- * does not carry is therefore handed back to ControlFlex as the raw key, and ControlFlex falls back
- * to the action id -- which is exactly how the state override table ended up listing
+ * <p>{@code net.minecraft.client.resources.Locale#loadLocaleDataFiles} formats the literal
+ * {@code lang/%s.lang} and parses it line by line; the {@code .json} files next to it are the 1.13+
+ * format and are read by NOTHING on this branch. A {@code nameKey} the mod registers but the
+ * {@code .lang} does not carry is therefore handed back to ControlFlex as the raw key, and
+ * ControlFlex falls back to the action id -- which is how the state override table ended up listing
  * {@code cfx_compat_vehicles:forward_throttle} instead of "Forward / Throttle".</p>
  *
- * <p>The tests below pin both halves of that contract: every registered name key resolves in both
- * shipped locales, and every {@code .lang} line survives MC's parser (which splits on '=' with no
- * limit and silently drops any line that does not yield exactly two parts).</p>
+ * <p>Parser contract, from the shipped class ({@code cfb} in the obfuscated 1.12.2 jar): the splitter
+ * is {@code Splitter.on('=').limit(2)} and a line is kept only when the split yields two parts. So a
+ * line needs at least one '='; a second '=' stays inside the value; a line without '=' is dropped
+ * with "Skipping bad locale entry".</p>
  */
 class LangResourceParityTest {
 
@@ -62,14 +62,18 @@ class LangResourceParityTest {
     }
 
     @Test
-    void everyLangLineParsesIntoExactlyTwoParts() throws Exception {
+    void everyLangLineSurvivesTheParser() throws Exception {
         List<String> problems = new ArrayList<>();
         for (String locale : LOCALES) {
-            for (Map.Entry<String, String> entry : readLangLines(locale).entrySet()) {
-                String raw = entry.getValue();
-                if (raw.indexOf('=') != raw.lastIndexOf('=')) {
-                    problems.add(locale + ": " + entry.getKey()
-                            + " has more than one '=' -- MC drops the whole line");
+            for (String line : rawLines(locale)) {
+                if (line.isEmpty() || line.charAt(0) == '#') {
+                    continue;
+                }
+                int eq = line.indexOf('=');
+                if (eq < 0) {
+                    problems.add(locale + ": no '=' -> MC skips the line: " + line);
+                } else if (eq == 0) {
+                    problems.add(locale + ": empty key -> nothing can look it up: " + line);
                 }
             }
         }
@@ -77,36 +81,49 @@ class LangResourceParityTest {
     }
 
     @Test
-    void localesShipASingleLinePerKey() throws Exception {
+    void noLocaleDeclaresTheSameKeyTwice() throws Exception {
+        List<String> problems = new ArrayList<>();
         for (String locale : LOCALES) {
-            Map<String, String> entries = readLangLines(locale);
-            assertEquals(entries.size(), langEntries(locale).size(),
-                    locale + ".lang declares duplicate keys; MC keeps only the last one");
+            Map<String, Integer> seen = new LinkedHashMap<>();
+            for (String line : rawLines(locale)) {
+                if (line.isEmpty() || line.charAt(0) == '#') {
+                    continue;
+                }
+                int eq = line.indexOf('=');
+                String key = eq <= 0 ? line : line.substring(0, eq).trim();
+                Integer times = seen.get(key);
+                seen.put(key, times == null ? 1 : times + 1);
+            }
+            for (Map.Entry<String, Integer> entry : seen.entrySet()) {
+                if (entry.getValue() > 1) {
+                    problems.add(locale + ": " + entry.getKey() + " appears "
+                            + entry.getValue() + " times; MC keeps the last one");
+                }
+            }
         }
+        assertTrue(problems.isEmpty(), problems.toString());
     }
 
-    /** key -> value for the shipped {@code .lang}, values still raw (they may carry '='). */
-    private static Map<String, String> readLangLines(String locale) throws Exception {
+    private static List<String> rawLines(String locale) throws Exception {
         String text = read("/assets/cfx_compat_vehicles/lang/" + locale + ".lang");
-        Map<String, String> out = new LinkedHashMap<>();
+        List<String> out = new ArrayList<>();
         for (String line : text.split("\n")) {
-            String trimmed = line.trim();
-            if (trimmed.isEmpty() || trimmed.startsWith("#")) {
-                continue;
-            }
-            int eq = trimmed.indexOf('=');
-            if (eq <= 0) {
-                throw new AssertionError(locale + ".lang has a line MC would drop: " + trimmed);
-            }
-            out.put(trimmed.substring(0, eq).trim(), trimmed.substring(eq + 1));
+            out.add(line.trim());
         }
         return out;
     }
 
     private static Map<String, String> langEntries(String locale) throws Exception {
         Map<String, String> out = new LinkedHashMap<>();
-        for (Map.Entry<String, String> entry : readLangLines(locale).entrySet()) {
-            out.put(entry.getKey(), entry.getValue().trim());
+        for (String line : rawLines(locale)) {
+            if (line.isEmpty() || line.charAt(0) == '#') {
+                continue;
+            }
+            int eq = line.indexOf('=');
+            if (eq <= 0) {
+                continue;
+            }
+            out.put(line.substring(0, eq).trim(), line.substring(eq + 1).trim());
         }
         return out;
     }
