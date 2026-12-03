@@ -26,7 +26,11 @@ class MtsCompatConfigTest {
             }
             text = new String(out.toByteArray(), StandardCharsets.UTF_8);
         }
-        assertTrue(text.contains("\"targets\": [\n            \"mts:builder_seat\""));
+        // IV 1.12.2 registers the seat entity as mts:mts_entity_seat
+        // (mcinterface1122.BuilderEntityLinkedSeat builds new ResourceLocation("mts",
+        // "mts_entity_seat")); 1.16.5+ uses mts:builder_seat. Naming the newer id here made
+        // the DRIVING state unreachable, so every layer override fell back to the defaults.
+        assertTrue(text.contains("\"targets\": [\n            \"mts:mts_entity_seat\""));
         assertTrue(text.contains("cfx_compat_vehicles:forward_throttle"));
         assertTrue(text.contains("cfx_compat_vehicles:brake_reverse"));
         assertTrue(text.contains("cfx_compat_vehicles:steer_left"));

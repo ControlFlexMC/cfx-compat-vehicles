@@ -33,7 +33,7 @@
             "minecrafttransportsimulator.entities.instances.*"
           ],
           "targets": [
-            "mts:builder_seat"
+            "mts:mts_entity_seat"
           ],
           "overrideActions": [
             "cfx_compat_vehicles:forward_throttle",
